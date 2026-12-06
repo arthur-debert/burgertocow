@@ -247,12 +247,14 @@ gh workflow run release.yml --ref main -f version=0.4.2 -f dry_run=false
   changelog section, and pushes `Formula/burgertocow.rb` to
   `arthur-debert/homebrew-tools`.
 
-A dry run pushes nothing and leaves every asset and the rendered formula in the
-`release-X.Y.Z` workflow artifact. The workflow reads `RELEASE_TOKEN`,
-`CRATES_IO_KEY`, `HOMEBREW_TAP_TOKEN`, `SCCACHE_GCS_KEY`, the Apple signing
-certificate (`APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD`) and the
-App Store Connect API key (`ASC_API_ISSUER_ID`, `ASC_API_KEY_ID`,
-`ASC_API_KEY_BASE64`) from the repository secrets.
+A dry run (`-f dry_run=true`; the default is a real release) pushes nothing and
+leaves every asset and the rendered formula in the `release-X.Y.Z` workflow
+artifact. Each job loads `RELEASE_TOKEN`, `CARGO_REGISTRY_TOKEN`,
+`HOMEBREW_TAP_TOKEN`, `SCCACHE_GCS_KEY`, the Apple signing certificate
+(`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`) and the App Store Connect API
+key (`ASC_API_ISSUER_ID`, `ASC_API_KEY_ID`, `ASC_API_KEY_BASE64`) from Doppler's
+`github/prd` config through the repository secret `DOPPLER_TOKEN`, a read-only
+service token.
 
 ## License
 
