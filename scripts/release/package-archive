@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Usage: scripts/release/package-archive TARGET
+#
+# Writes dist/burgertocow-TARGET.tar.gz: a burgertocow-TARGET/ directory with
+# the staged binary, README.md, LICENSE and CHANGELOG.md. The Homebrew formula
+# installs */burgertocow from it.
+set -euo pipefail
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+cd "$repo"
+target=${1:?Usage: scripts/release/package-archive TARGET}
+name="burgertocow-$target"
+binary="dist/staging/$target/burgertocow"
+test -x "$binary"
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/$name"
+install -m 755 "$binary" "$work/$name/burgertocow"
+install -m 644 README.md LICENSE CHANGELOG.md "$work/$name/"
+tar -czf "dist/$name.tar.gz" -C "$work" "$name"
+tar -tvzf "dist/$name.tar.gz"

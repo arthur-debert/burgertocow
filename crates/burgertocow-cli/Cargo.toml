@@ -22,7 +22,13 @@ clap = { workspace = true }
 serde_json = { workspace = true }
 anyhow = { workspace = true }
 
-# cargo-deb configuration. Driven by `cargo deb -p burgertocow` in CI.
+# The release commit dates the Unreleased section of the changelog.
+[package.metadata.release]
+pre-release-replacements = [
+    { file = "../../CHANGELOG.md", search = "## Unreleased", replace = "## Unreleased\n\n## [{{version}}] - {{date}}", exactly = 1 },
+]
+
+# cargo-deb configuration, used by scripts/release/package-deb.
 # No maintainer scripts (debian/postinst, debian/prerm) — burgertocow has
 # no `completion --shell X print` CLI to register on configure, and no
 # other post-install state to manage.
@@ -42,12 +48,12 @@ priority = "optional"
 depends = "$auto"
 assets = [
     # cargo-deb rewrites `target/release/` to `target/<triple>/release/`
-    # automatically when `--target` is passed (as CI does).
+    # automatically when `--target` is passed (as the release build does).
     ["target/release/burgertocow", "usr/bin/", "755"],
     ["../../README.md", "usr/share/doc/burgertocow/README.md", "644"],
     ["../../CHANGELOG.md", "usr/share/doc/burgertocow/CHANGELOG.md", "644"],
 ]
 
-# CI builds each architecture separately with --target.
+# The release builds each architecture separately with --target.
 [package.metadata.deb.variants.amd64]
 [package.metadata.deb.variants.arm64]

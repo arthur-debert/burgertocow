@@ -5,12 +5,21 @@ members = [
 ]
 resolver = "2"
 
+# scripts/release/prepare versions, commits and tags with cargo-release;
+# scripts/release/publish uploads the crates and pushes.
+[workspace.metadata.release]
+shared-version = true
+consolidate-commits = true
+tag-name = "v{{version}}"
+tag-prefix = ""
+pre-release-commit-message = "release: {{version}}"
+publish = false
+push = false
+
 [workspace.package]
 version = "0.4.1-rc.3"
 edition = "2021"
 rust-version = "1.85"
-# Note: rust-toolchain.toml pins 1.90 for CI because `cross` currently
-# requires rustc >= 1.88. The crate itself still builds on 1.85.
 license = "MIT"
 authors = ["Arthur Debert <debert@gmail.com>"]
 repository = "https://github.com/arthur-debert/burgertocow"
