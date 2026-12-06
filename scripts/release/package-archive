@@ -17,5 +17,6 @@ trap 'rm -rf "$work"' EXIT
 mkdir "$work/$name"
 install -m 755 "$binary" "$work/$name/burgertocow"
 install -m 644 README.md LICENSE CHANGELOG.md "$work/$name/"
-tar -czf "dist/$name.tar.gz" -C "$work" "$name"
+# Keeps macOS tar from adding AppleDouble entries for extended attributes.
+COPYFILE_DISABLE=1 tar -czf "dist/$name.tar.gz" -C "$work" "$name"
 tar -tvzf "dist/$name.tar.gz"
