@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [0.4.2] - 2026-12-06
+
 - Add CLI integration tests (burgertocow-cli/src/main.rs 0% → 95% line coverage) and surface data-file path in JSON-parse error context
 - Remove dead-orphan homebrew render pair
 - Migrate changelog handling to the fragment-directory model
