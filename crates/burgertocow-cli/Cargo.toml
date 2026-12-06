@@ -45,7 +45,10 @@ template or the variables.
 """
 section = "devel"
 priority = "optional"
-depends = "$auto"
+# The release links against glibc 2.17 (scripts/release/build-target) and
+# needs nothing else; dpkg-shlibdeps cannot resolve the host's libc from the
+# Nix dev shell, so the dependency is stated rather than "$auto".
+depends = "libc6 (>= 2.17)"
 assets = [
     # cargo-deb rewrites `target/release/` to `target/<triple>/release/`
     # automatically when `--target` is passed (as the release build does).

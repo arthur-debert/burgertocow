@@ -19,4 +19,5 @@ case "$target" in
 		;;
 esac
 test -x "target/$target/release/burgertocow"
-cargo deb --package burgertocow --no-build --target "$target" --output dist/
+# File times in the package are the release commit's, not the dev shell's 1980.
+SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) cargo deb --package burgertocow --no-build --target "$target" --output dist/
