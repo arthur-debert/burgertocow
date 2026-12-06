@@ -1,6 +1,9 @@
-<!-- generated - do not edit; fragments live in CHANGELOG/ (`shipit changelog render` regenerates this file) -->
-
 # Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
@@ -12,12 +15,8 @@
 - ci: migrate release reusable-workflow callers from @v2 to @v3
 - Restore byte-exact loop test fixtures mangled by markdown autofix
 - Revert the stray 0.4.2-release-rc version bump pushed to main by a release-tooling verification-cut bug; restore 0.4.1-rc.2.
-
-
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+- Build, check and release from a pinned Nix dev shell; remove Shipit and Pixi.
+  Linux release binaries now run on glibc 2.17 and later.
 
 ## [0.4.0] - 2026-05-02
 

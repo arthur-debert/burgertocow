@@ -190,22 +190,69 @@ The project has three layers of tests:
   diff, static-text edit → non-empty diff, `generate_diff` never panics,
   markers stay balanced under hostile values.
 
-Run the same checks CI runs locally:
+## Development
+
+Install Git, Bash and [Nix](https://determinate.systems/nix-installer).
+`flake.nix` defines the dev shell: the Rust toolchain from
+`rust-toolchain.toml`, cargo-release, Lefthook, Prettier, markdownlint,
+ShellCheck, Python, sccache and Doppler. Prepare a checkout once, then run the
+same checks as CI:
 
 ```bash
-bin/check         # fmt + clippy + tests
-bin/check-fmt     # rustfmt --check
-bin/check-lint    # clippy -D warnings
-bin/check-tests   # nextest (or cargo test)
+scripts/session-start
+scripts/quality
 ```
 
-To install the pre-commit hook (lefthook composes it from
-`lefthook.yml`):
+`scripts/session-start` builds the dev shell and installs the pre-commit hook.
+Claude and Codex run it when a session or sub-agent starts. Repository scripts
+that need the pinned tools re-run themselves inside the shell
+(`scripts/nix-shell.sh`). For interactive work, use `nix develop` or allow the
+`.envrc` with direnv.
+
+`scripts/quality` checks JSON, YAML and Markdown formatting, runs ShellCheck,
+rustfmt and Clippy, runs the test suite, and builds the documentation with
+warnings denied.
+
+Cargo compiles through sccache (`.cargo/config.toml`). `scripts/cache-env.sh`
+chooses its storage: a `burgertocow` subdirectory of the local cache disk named
+by `SCCACHE_DIR` (or the dev-device settings) when it exists, and otherwise the
+shared GCS bucket, with the key from `SCCACHE_GCS_KEY` or your Doppler login.
+`scripts/check-cache` compiles a probe twice and fails unless sccache wrote it
+and read it back.
+
+### Releasing
+
+`burgertocow-lib` and `burgertocow` share one version and one `vX.Y.Z` tag.
+Dispatch the `Release` workflow with an explicit version. It runs as a dry run
+unless `dry_run` is false:
 
 ```bash
-brew install lefthook
-lefthook install
+gh workflow run release.yml --ref main -f version=0.4.2 -f dry_run=true
+gh workflow run release.yml --ref main -f version=0.4.2 -f dry_run=false
 ```
+
+* **prepare** sets the version with cargo-release, dates the changelog's
+  `Unreleased` section, commits `release: X.Y.Z`, tags `vX.Y.Z` and checks that
+  both crates package (`scripts/release/prepare`). A real release pushes the
+  commit to `main` with `RELEASE_TOKEN`.
+* **build** runs on native runners: `macos-15` builds, signs and notarizes the
+  macOS arm64 binary with rcodesign; `ubuntu-24.04` and `ubuntu-24.04-arm` link
+  the Linux binaries with cargo-zigbuild against glibc 2.17, check their loader,
+  run them on Ubuntu 22.04 and package the `.deb` files with cargo-deb. The
+  Linux tools come from the `release` dev shell.
+* **assemble** writes a `.sha256` per asset and renders the Homebrew formula
+  from `scripts/release/homebrew-formula.rb.tmpl`.
+* **publish** (skipped in a dry run) uploads `burgertocow-lib` and
+  `burgertocow` to crates.io, pushes the tag, creates the GitHub release from the
+  changelog section, and pushes `Formula/burgertocow.rb` to
+  `arthur-debert/homebrew-tools`.
+
+A dry run pushes nothing and leaves every asset and the rendered formula in the
+`release-X.Y.Z` workflow artifact. The workflow reads `RELEASE_TOKEN`,
+`CRATES_IO_KEY`, `HOMEBREW_TAP_TOKEN`, `SCCACHE_GCS_KEY`, the Apple signing
+certificate (`APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD`) and the
+App Store Connect API key (`ASC_API_ISSUER_ID`, `ASC_API_KEY_ID`,
+`ASC_API_KEY_BASE64`) from the repository secrets.
 
 ## License
 
