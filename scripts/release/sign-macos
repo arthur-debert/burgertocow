@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: scripts/release/sign-macos TARGET
 #
-# Signs dist/staging/TARGET/burgertocow in place with rcodesign, with the
+# Signs dist/staging/TARGET/burgertocow in place with OpenSSL and rcodesign, with the
 # hardened runtime and timestamp that notarization requires.
 # Requires APPLE_CERTIFICATE (base64 .p12) and APPLE_CERTIFICATE_PASSWORD.
 set -euo pipefail
@@ -25,10 +25,13 @@ trap 'rm -rf "$secrets"' EXIT
 umask 077
 printf '%s' "$APPLE_CERTIFICATE" | base64 --decode >"$secrets/certificate.p12"
 printf '%s' "$APPLE_CERTIFICATE_PASSWORD" >"$secrets/password"
+# rcodesign cannot decrypt a PKCS#12 protected with PBES2/AES-256 (it reports
+# an incorrect password), so OpenSSL converts it to PEM first.
+openssl pkcs12 -in "$secrets/certificate.p12" -nodes \
+	-passin "file:$secrets/password" -out "$secrets/identity.pem"
 
 rcodesign sign \
-	--p12-file "$secrets/certificate.p12" \
-	--p12-password-file "$secrets/password" \
+	--pem-file "$secrets/identity.pem" \
 	--for-notarization \
 	"$binary"
 rcodesign verify "$binary"

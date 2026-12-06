@@ -65,7 +65,10 @@
           # /nix/store loader a Nix-linked binary would request.
           releaseTools =
             with pkgs;
-            [ rcodesign ]
+            [
+              openssl
+              rcodesign
+            ]
             ++ lib.optionals stdenv.hostPlatform.isLinux [
               cargo-deb
               cargo-zigbuild
