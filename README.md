@@ -213,12 +213,11 @@ that need the pinned tools re-run themselves inside the shell
 rustfmt and Clippy, runs the test suite, and builds the documentation with
 warnings denied.
 
-Cargo compiles through sccache (`.cargo/config.toml`). `scripts/cache-env.sh`
-chooses its storage: a `burgertocow` subdirectory of the local cache disk named
-by `SCCACHE_DIR` (or the dev-device settings) when it exists, and otherwise the
-shared GCS bucket, with the key from `SCCACHE_GCS_KEY` or your Doppler login.
-`scripts/check-cache` compiles a probe twice and fails unless sccache wrote it
-and read it back.
+Cargo compiles through sccache. With a writable `SCCACHE_DIR`, builds use the
+workstation’s shared cache directory and daemon. The client honors the configured
+socket or port and defaults to port 4226. Without a local cache disk, the shell
+uses the repository’s GCS prefix and server port. `scripts/check-cache` compiles
+a probe twice to verify a write and a hit.
 
 ### Releasing
 
