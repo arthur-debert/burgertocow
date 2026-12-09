@@ -64,9 +64,11 @@ if [[ -n ${SCCACHE_DIR:-} && -d $SCCACHE_DIR && -w $SCCACHE_DIR ]]; then
 		unset SCCACHE_CACHE_SIZE
 	fi
 	# The first compiler request starts the workstation daemon at this endpoint.
-	if [[ -n ${SCCACHE_GCS_BUCKET:-} ]]; then
+	# Drop an inherited cloud daemon port when switching to disk storage.
+	if [[ -n ${SCCACHE_GCS_BUCKET:-} && ${SCCACHE_SERVER_PORT:-} == "${PROJECT_GCS_SCCACHE_PORT:-4292}" ]]; then
 		unset SCCACHE_SERVER_PORT
 	fi
+	unset PROJECT_GCS_SCCACHE_PORT
 	unset "${!SCCACHE_GCS_@}"
 	if [[ -n ${SCCACHE_SERVER_UDS:-} ]]; then
 		unset SCCACHE_SERVER_PORT
@@ -80,6 +82,7 @@ else
 	export SCCACHE_GCS_RW_MODE=READ_WRITE
 	export SCCACHE_GCS_KEY_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/burgertocow/gcs/key.json"
 	export SCCACHE_SERVER_PORT=4292
+	export PROJECT_GCS_SCCACHE_PORT=$SCCACHE_SERVER_PORT
 	burgertocow_gcs_key | burgertocow_write_gcs_key || {
 		echo "cache-env: no GCS credential for sccache; set SCCACHE_GCS_KEY or sign in to Doppler" >&2
 		return 1
